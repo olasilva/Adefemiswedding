@@ -4,6 +4,19 @@ import { reserve, hasEventAccess, eventGuestName } from '../store'
 import Reveal from '../components/Reveal'
 import { Link, useNavigate } from 'react-router-dom'
 
+const calendarTitle = 'Traditional Engagement: Omolara & Adefemi'
+const calendarLocation = 'Dejavu Event Centre, Dejavu Hotel and Suites, Plot 3, 4 G.R.A, 7 & 8 El Shaddai Rd, Alagbaka, Akure 340106, Ondo State'
+const calendarDescription = 'Traditional engagement for Omolara and Adefemi. Reception follows immediately at the same venue.'
+const calendarStart = '20270329T100000'
+const calendarEnd = '20270329T110000'
+const calendarDetails = `${calendarDescription} The invitation does not specify an end time, so this calendar event is set for one hour.`
+
+const escapeCalendarText = (value) => value
+  .replace(/\\/g, '\\\\')
+  .replace(/\n/g, '\\n')
+  .replace(/,/g, '\\,')
+  .replace(/;/g, '\\;')
+
 export default function RSVP() {
   const [authorized, setAuthorized] = useState(hasEventAccess)
   const [f, setF] = useState({ name: eventGuestName(), phone: '', email: '', seats: 1, traditional: true, note: '' })
@@ -19,6 +32,50 @@ export default function RSVP() {
     } catch (x) {
       setQrErr(`Could not create your QR code: ${x.message}`)
     }
+  }
+
+  const googleCalendarUrl = () => {
+    const url = new URL('https://calendar.google.com/calendar/render')
+    url.search = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: calendarTitle,
+      dates: `${calendarStart}/${calendarEnd}`,
+      ctz: 'Africa/Lagos',
+      details: calendarDetails,
+      location: calendarLocation
+    })
+    return url.toString()
+  }
+
+  const downloadCalendarInvite = () => {
+    const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+    const invite = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Omolara and Adefemi//Wedding Invitation//EN',
+      'CALSCALE:GREGORIAN',
+      'BEGIN:VEVENT',
+      `UID:${code}@omolara-adefemi-wedding`,
+      `DTSTAMP:${timestamp}`,
+      'DTSTART:20270329T090000Z',
+      'DTEND:20270329T100000Z',
+      `SUMMARY:${escapeCalendarText(calendarTitle)}`,
+      `LOCATION:${escapeCalendarText(calendarLocation)}`,
+      `DESCRIPTION:${escapeCalendarText(calendarDetails)}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${escapeCalendarText(calendarTitle)}`,
+      'TRIGGER:-P1D',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n')
+    const url = URL.createObjectURL(new Blob([invite], { type: 'text/calendar;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `wedding-reminder-${code}.ics`
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   useEffect(() => {
@@ -80,6 +137,15 @@ export default function RSVP() {
                   <button className="btn" type="button" onClick={() => generateQr(code)}>Try again</button>
                 </>
               ) : <p role="status">Preparing your QR code…</p>}
+            </div>
+            <div className="calendar-actions">
+              <a className="btn" href={googleCalendarUrl()} target="_blank" rel="noreferrer">
+                Add to Google Calendar
+              </a>
+              <button className="btn" type="button" onClick={downloadCalendarInvite}>
+                Download calendar reminder
+              </button>
+              <p>{calendarDetails} Event time is Nigeria time (WAT).</p>
             </div>
             <Link to="/" className="btn" style={{ marginTop: '20px', textDecoration: 'none' }}>Back to Home</Link>
           </div>
