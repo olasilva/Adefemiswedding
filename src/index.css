@@ -596,6 +596,21 @@ fieldset {
   margin: 24px 0;
 }
 
+.ticket-qr {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.ticket-qr img {
+  width: min(280px, 100%);
+  height: auto;
+  padding: 12px;
+  background: var(--white);
+  border-radius: 8px;
+}
+
 /* ── Admin Dashboard ────────────────────────────── */
 .adm {
   min-height: 100vh;
