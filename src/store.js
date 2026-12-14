@@ -27,9 +27,9 @@ export async function counts() {
 export async function verifyEventAccess(name, password) {
   if (!sb) throw new Error('Invitation access is unavailable until Supabase is configured.')
   
-  // We only pass the code (password) to match the SQL function we created
   const { data, error } = await sb.rpc('verify_event_access', {
-    code: password 
+    p_name: name.trim(),
+    p_password: password
   })
   
   if (error) throw new Error(error.message)
@@ -86,26 +86,31 @@ export async function removeRes(id) {
 }
 
 // --- FIXED ADMIN LOGIN ---
-export async function adminLogin(p) {
-  // We check against the code you requested
-  if (p !== 'omoade27') throw new Error('Incorrect password')
-  
+export async function adminLogin(email, password) {
   if (!sb) {
+    if (password !== 'omoade27') throw new Error('Incorrect password')
     sessionStorage.setItem('adm', '1')
     return
   }
 
-  // Since we don't want to use Supabase Auth email/password, 
-  // we'll just set a session flag for the admin if the code matches.
-  // Note: This means anyone with the code can view the admin table, 
-  // but for a wedding RSVP, this is usually fine and much easier.
-  sessionStorage.setItem('adm', '1') 
+  const { error } = await sb.auth.signInWithPassword({ email, password })
+  if (error) throw new Error(error.message)
 }
 
 export async function isAdmin() { 
+  if (sb) {
+    const { data, error } = await sb.auth.getSession()
+    if (error) throw new Error(error.message)
+    return !!data.session
+  }
   return !!sessionStorage.getItem('adm') 
 }
 
 export async function adminLogout() { 
-  sessionStorage.removeItem('adm') 
+  if (sb) {
+    const { error } = await sb.auth.signOut()
+    if (error) throw new Error(error.message)
+    return
+  }
+  sessionStorage.removeItem('adm')
 }

@@ -6,10 +6,10 @@ import { Link, useNavigate } from 'react-router-dom'
 
 const calendarTitle = 'Traditional Engagement: Omolara & Adefemi'
 const calendarLocation = 'Dejavu Event Centre, Dejavu Hotel and Suites, Plot 3, 4 G.R.A, 7 & 8 El Shaddai Rd, Alagbaka, Akure 340106, Ondo State'
-const calendarDescription = 'Traditional engagement for Omolara and Adefemi. Reception follows immediately at the same venue.'
+const calendarDescription = 'Traditional engagement for Omolara and Adefemi, from 10:00 AM to 7:00 PM WAT. Reception follows immediately at the same venue.'
 const calendarStart = '20270329T100000'
-const calendarEnd = '20270329T110000'
-const calendarDetails = `${calendarDescription} The invitation does not specify an end time, so this calendar event is set for one hour.`
+const calendarEnd = '20270329T190000'
+const calendarDetails = calendarDescription
 
 const escapeCalendarText = (value) => value
   .replace(/\\/g, '\\\\')
@@ -58,7 +58,7 @@ export default function RSVP() {
       `UID:${code}@omolara-adefemi-wedding`,
       `DTSTAMP:${timestamp}`,
       'DTSTART:20270329T090000Z',
-      'DTEND:20270329T100000Z',
+      'DTEND:20270329T180000Z',
       `SUMMARY:${escapeCalendarText(calendarTitle)}`,
       `LOCATION:${escapeCalendarText(calendarLocation)}`,
       `DESCRIPTION:${escapeCalendarText(calendarDetails)}`,

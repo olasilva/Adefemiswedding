@@ -7,6 +7,7 @@ export default function Admin() {
   const [rows, setRows] = useState([])
   const [q, setQ] = useState('')
   const [err, setErr] = useState('')
+  const [email, setEmail] = useState('')
   const [p, setP] = useState('')
   
   // State for the Access Code copy feature
@@ -20,7 +21,9 @@ export default function Admin() {
   }
 
   const load = () => listRes().then(setRows).catch(e => setErr(e.message))
-  useEffect(() => { isAdmin().then(setOk) }, [])
+  useEffect(() => {
+    isAdmin().then(setOk).catch(e => setErr(e.message))
+  }, [])
   useEffect(() => {
     if (!ok) return
     load()
@@ -31,7 +34,7 @@ export default function Admin() {
   const login = async (e) => {
     e.preventDefault()
     try { 
-      await adminLogin(p) 
+      await adminLogin(email, p)
       setOk(true); 
       setErr('') 
     } catch (x) { 
@@ -45,13 +48,25 @@ export default function Admin() {
       <Reveal>
         <form className="login-card" onSubmit={login}>
           <h3>Couple Login</h3>
+          {!demo && (
+            <label>
+              Admin email
+              <input
+                type="email"
+                autoComplete="username"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                required
+              />
+            </label>
+          )}
           <label>
-            Enter Password
+            Admin password
             <input 
               type="password" 
+              autoComplete="current-password"
               value={p} 
               onChange={e => setP(e.target.value)} 
-              placeholder="••••••••"
               required 
             />
           </label>
@@ -189,8 +204,17 @@ We look forward to celebrating with you!
         <input placeholder="Search name, phone or code" value={q} onChange={e => setQ(e.target.value)} />
         <button className="btn sm" onClick={csv}>Export CSV</button>
         <button className="btn sm" onClick={load}>Refresh</button>
-        <button className="btn sm" style={{ background: '#E74C3C' }} onClick={() => { adminLogout(); setOk(false) }}>Sign out</button>
+        <button className="btn sm" style={{ background: '#E74C3C' }} onClick={async () => {
+          try {
+            await adminLogout()
+            setOk(false)
+          } catch (x) {
+            setErr(x.message)
+          }
+        }}>Sign out</button>
       </div>
+
+      {err && <p className="err" role="alert" style={{ textAlign: 'center', marginBottom: '16px' }}>{err}</p>}
 
       <div className="tbl">
         <table>
@@ -199,6 +223,7 @@ We look forward to celebrating with you!
               <th>Code</th>
               <th>Name</th>
               <th>Phone</th>
+              <th>Email</th>
               <th>Seats</th>
               <th>Table</th>
               <th>Events</th>
@@ -212,6 +237,7 @@ We look forward to celebrating with you!
                 <td>{r.code}</td>
                 <td>{r.name}</td>
                 <td>{r.phone}</td>
+                <td>{r.email || '—'}</td>
                 <td>{r.seats}</td>
                 <td>
                   <span style={{ 
